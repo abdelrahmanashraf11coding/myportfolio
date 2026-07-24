@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عبدالرحمن أشرف | AI Advertising & Automation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --dark: #0f172a;
+            --darker: #020617;
+            --card: #1e293b;
+            --card-hover: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gradient-1: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            --gradient-2: linear-gradient(135deg, #06b6d4 0%, #6366f1 100%);
+            --glass: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background: var(--darker); color: var(--text); overflow-x: hidden; }
+        .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
+        .bg-animation .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.15; animation: float 20s infinite ease-in-out; }
+        .orb-1 { width: 400px; height: 400px; background: var(--primary); top: -100px; left: -100px; animation-delay: 0s; }
+        .orb-2 { width: 300px; height: 300px; background: var(--secondary); bottom: -50px; right: -50px; animation-delay: -5s; }
+        .orb-3 { width: 250px; height: 250px; background: var(--accent); top: 50%; left: 50%; animation-delay: -10s; }
+        @keyframes float { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(50px, -50px) scale(1.1); } 66% { transform: translate(-30px, 30px) scale(0.9); } }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .particle { position: absolute; width: 4px; height: 4px; background: var(--primary); border-radius: 50%; opacity: 0.3; animation: particle-rise 15s infinite linear; }
+        @keyframes particle-rise { 0% { transform: translateY(100vh) scale(0); opacity: 0; } 10% { opacity: 0.3; } 90% { opacity: 0.3; } 100% { transform: translateY(-10vh) scale(1); opacity: 0; } }
+        .navbar { position: fixed; top: 0; width: 100%; padding: 1rem 2rem; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); z-index: 1000; display: flex; justify-content: space-between; align-items: center; transition: all 0.3s ease; }
+        .navbar.scrolled { padding: 0.5rem 2rem; background: rgba(15, 23, 42, 0.95); }
+        .logo { font-size: 1.8rem; font-weight: 900; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; transition: all 0.3s ease; position: relative; padding: 0.5rem 0; }
+        .nav-links a::after { content: ''; position: absolute; bottom: 0; right: 0; width: 0; height: 2px; background: var(--gradient-1); transition: width 0.3s ease; }
+        .nav-links a:hover { color: var(--text); } .nav-links a:hover::after { width: 100%; }
+        .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 8rem 2rem 4rem; position: relative; }
+        .hero-content { text-align: center; max-width: 900px; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--glass); border: 1px solid var(--glass-border); padding: 0.5rem 1.2rem; border-radius: 50px; font-size: 0.9rem; color: var(--accent); margin-bottom: 2rem; animation: fadeInUp 1s ease; }
+        .hero h1 { font-size: 4rem; font-weight: 900; margin-bottom: 1.5rem; line-height: 1.2; animation: fadeInUp 1s ease 0.2s both; }
+        .hero h1 .highlight { background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero p { font-size: 1.3rem; color: var(--text-muted); margin-bottom: 2.5rem; line-height: 1.8; animation: fadeInUp 1s ease 0.4s both; }
+        .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; animation: fadeInUp 1s ease 0.6s both; }
+        .btn { padding: 1rem 2rem; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.3s ease; border: none; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+        .btn-primary { background: var(--gradient-1); color: white; box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5); }
+        .btn-outline { background: transparent; color: var(--text); border: 2px solid var(--glass-border); }
+        .btn-outline:hover { border-color: var(--primary); background: rgba(99, 102, 241, 0.1); }
+        .typing-text { display: inline-block; border-left: 3px solid var(--primary); padding-left: 0.5rem; animation: blink 0.7s infinite; }
+        @keyframes blink { 50% { border-color: transparent; } }
+        section { padding: 6rem 2rem; position: relative; }
+        .section-header { text-align: center; margin-bottom: 4rem; }
+        .section-header h2 { font-size: 2.5rem; font-weight: 900; margin-bottom: 1rem; position: relative; display: inline-block; }
+        .section-header h2::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 60px; height: 4px; background: var(--gradient-1); border-radius: 2px; }
+        .section-header p { color: var(--text-muted); font-size: 1.1rem; margin-top: 1.5rem; }
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; max-width: 1200px; margin: 0 auto; align-items: center; }
+        .about-image { position: relative; }
+        .about-image .img-wrapper { position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+        .about-image img { width: 100%; height: 500px; object-fit: cover; transition: transform 0.5s ease; }
+        .about-image:hover img { transform: scale(1.05); }
+        .about-image .experience-badge { position: absolute; bottom: -20px; left: -20px; background: var(--gradient-1); padding: 1.5rem; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4); }
+        .experience-badge .number { font-size: 2.5rem; font-weight: 900; display: block; }
+        .experience-badge .label { font-size: 0.9rem; opacity: 0.9; }
+        .about-content h3 { font-size: 2rem; margin-bottom: 1.5rem; color: var(--text); }
+        .about-content p { color: var(--text-muted); line-height: 2; margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2rem; }
+        .stat-item { background: var(--card); padding: 1.5rem; border-radius: 15px; text-align: center; border: 1px solid var(--glass-border); transition: all 0.3s ease; }
+        .stat-item:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .stat-item .number { font-size: 2rem; font-weight: 900; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .stat-item .label { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem; }
+        .skills-container { max-width: 1200px; margin: 0 auto; }
+        .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+        .skill-card { background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 2rem; transition: all 0.4s ease; position: relative; overflow: hidden; }
+        .skill-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--gradient-1); transform: scaleX(0); transform-origin: right; transition: transform 0.4s ease; }
+        .skill-card:hover::before { transform: scaleX(1); }
+        .skill-card:hover { transform: translateY(-10px); border-color: rgba(99, 102, 241, 0.3); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); }
+        .skill-icon { width: 60px; height: 60px; background: var(--gradient-1); border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1.5rem; }
+        .skill-card h3 { font-size: 1.3rem; margin-bottom: 1rem; }
+        .skill-bar { height: 8px; background: var(--dark); border-radius: 4px; overflow: hidden; margin-top: 1rem; }
+        .skill-progress { height: 100%; background: var(--gradient-1); border-radius: 4px; transition: width 1.5s ease; position: relative; }
+        .skill-progress::after { content: attr(data-percent); position: absolute; left: 0; top: -25px; font-size: 0.85rem; font-weight: 700; color: var(--primary); }
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; }
+        .project-card { background: var(--card); border-radius: 20px; overflow: hidden; border: 1px solid var(--glass-border); transition: all 0.4s ease; position: relative; }
+        .project-card:hover { transform: translateY(-10px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+        .project-image { position: relative; height: 250px; overflow: hidden; }
+        .project-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .project-card:hover .project-image img { transform: scale(1.1); }
+        .project-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
+        .project-card:hover .project-overlay { opacity: 1; }
+        .project-links { display: flex; gap: 1rem; }
+        .project-links a { width: 50px; height: 50px; background: var(--gradient-1); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; transform: translateY(20px); transition: all 0.3s ease; }
+        .project-card:hover .project-links a { transform: translateY(0); }
+        .project-info { padding: 1.5rem; }
+        .project-info h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .project-info p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+        .project-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+        .project-tag { background: rgba(99, 102, 241, 0.1); color: var(--primary); padding: 0.3rem 0.8rem; border-radius: 50px; font-size: 0.8rem; font-weight: 500; }
+        .certificates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; }
+        .certificate-card { background: var(--card); border-radius: 20px; padding: 2rem; border: 1px solid var(--glass-border); transition: all 0.4s ease; position: relative; overflow: hidden; }
+        .certificate-card::after { content: ''; position: absolute; top: -50%; right: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%); opacity: 0; transition: opacity 0.4s ease; }
+        .certificate-card:hover::after { opacity: 1; }
+        .certificate-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .cert-icon { width: 70px; height: 70px; background: var(--gradient-2); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1.5rem; }
+        .certificate-card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+        .certificate-card .issuer { color: var(--accent); font-weight: 600; margin-bottom: 0.5rem; }
+        .certificate-card .date { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; }
+        .certificate-card .desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+        .cert-image { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-top: 1rem; cursor: pointer; transition: transform 0.3s ease; }
+        .cert-image:hover { transform: scale(1.02); }
+        .testimonials-container { max-width: 1200px; margin: 0 auto; }
+        .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; }
+        .testimonial-card { background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 2rem; position: relative; transition: all 0.4s ease; }
+        .testimonial-card:hover { transform: translateY(-5px); border-color: rgba(236, 72, 153, 0.3); }
+        .testimonial-card::before { content: '"'; position: absolute; top: 1rem; right: 1.5rem; font-size: 4rem; color: var(--primary); opacity: 0.2; font-family: serif; }
+        .testimonial-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .testimonial-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); }
+        .testimonial-info h4 { font-size: 1.1rem; margin-bottom: 0.2rem; }
+        .testimonial-info .role { color: var(--text-muted); font-size: 0.9rem; }
+        .testimonial-rating { display: flex; gap: 0.2rem; margin-bottom: 1rem; color: var(--warning); }
+        .testimonial-text { color: var(--text-muted); line-height: 1.8; font-size: 1rem; }
+        .testimonial-media { margin-top: 1rem; border-radius: 10px; overflow: hidden; }
+        .testimonial-media img, .testimonial-media video { width: 100%; border-radius: 10px; }
+        .timeline { max-width: 800px; margin: 0 auto; position: relative; }
+        .timeline::before { content: ''; position: absolute; right: 20px; top: 0; bottom: 0; width: 3px; background: var(--gradient-1); }
+        .timeline-item { position: relative; padding-right: 60px; margin-bottom: 3rem; opacity: 0; transform: translateX(50px); transition: all 0.6s ease; }
+        .timeline-item.visible { opacity: 1; transform: translateX(0); }
+        .timeline-dot { position: absolute; right: 8px; top: 5px; width: 25px; height: 25px; background: var(--gradient-1); border-radius: 50%; border: 4px solid var(--darker); box-shadow: 0 0 20px rgba(99, 102, 241, 0.5); }
+        .timeline-content { background: var(--card); padding: 2rem; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .timeline-date { color: var(--accent); font-weight: 700; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .timeline-content h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .timeline-content .company { color: var(--primary); font-weight: 600; margin-bottom: 1rem; }
+        .timeline-content p { color: var(--text-muted); line-height: 1.8; }
+        .contact-container { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+        .contact-info h3 { font-size: 2rem; margin-bottom: 1.5rem; }
+        .contact-info p { color: var(--text-muted); line-height: 1.8; margin-bottom: 2rem; }
+        .contact-details { display: flex; flex-direction: column; gap: 1.5rem; }
+        .contact-item { display: flex; align-items: center; gap: 1rem; }
+        .contact-item .icon { width: 50px; height: 50px; background: var(--gradient-1); border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .contact-item .info h4 { font-size: 1rem; margin-bottom: 0.2rem; }
+        .contact-item .info span { color: var(--text-muted); font-size: 0.9rem; }
+        .contact-form { background: var(--card); padding: 2.5rem; border-radius: 20px; border: 1px solid var(--glass-border); }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-group input, .form-group textarea { width: 100%; padding: 1rem; background: var(--dark); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text); font-size: 1rem; transition: all 0.3s ease; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 20px rgba(99, 102, 241, 0.1); }
+        .form-group textarea { min-height: 150px; resize: vertical; }
+        footer { background: var(--dark); padding: 3rem 2rem; text-align: center; border-top: 1px solid var(--glass-border); }
+        .social-links { display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem; }
+        .social-links a { width: 50px; height: 50px; background: var(--card); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text); text-decoration: none; transition: all 0.3s ease; border: 1px solid var(--glass-border); }
+        .social-links a:hover { background: var(--gradient-1); transform: translateY(-5px); border-color: transparent; }
+        footer p { color: var(--text-muted); }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .scroll-reveal { opacity: 0; transform: translateY(50px); transition: all 0.8s ease; }
+        .scroll-reveal.visible { opacity: 1; transform: translateY(0); }
+        @media (max-width: 768px) { .navbar { padding: 1rem; } .nav-links { display: none; } .hero h1 { font-size: 2.5rem; } .about-grid, .contact-container { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; } .timeline::before { right: 15px; } .timeline-item { padding-right: 50px; } }
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--darker); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-dark); }
+        .lightbox { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); z-index: 3000; align-items: center; justify-content: center; }
+        .lightbox.active { display: flex; }
+        .lightbox img { max-width: 90%; max-height: 90%; border-radius: 10px; }
+        .lightbox-close { position: absolute; top: 2rem; right: 2rem; font-size: 2rem; color: white; cursor: pointer; background: none; border: none; }
+        .blog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; }
+        .blog-card { background: var(--card); border-radius: 20px; overflow: hidden; border: 1px solid var(--glass-border); transition: all 0.4s ease; }
+        .blog-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); }
+        .blog-image { height: 200px; overflow: hidden; }
+        .blog-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .blog-card:hover .blog-image img { transform: scale(1.1); }
+        .blog-content { padding: 1.5rem; }
+        .blog-meta { display: flex; gap: 1rem; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.5rem; }
+        .blog-content h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+        .blog-content p { color: var(--text-muted); line-height: 1.6; }
+        .read-more { color: var(--primary); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 1rem; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1000px; margin: 0 auto; }
+        .pricing-card { background: var(--card); border-radius: 20px; padding: 2.5rem; border: 1px solid var(--glass-border); text-align: center; transition: all 0.4s ease; position: relative; }
+        .pricing-card.featured { border-color: var(--primary); transform: scale(1.05); }
+        .pricing-card.featured::before { content: 'الأكثر شيوعاً'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--gradient-1); padding: 0.3rem 1rem; border-radius: 50px; font-size: 0.8rem; font-weight: 700; }
+        .pricing-card:hover { transform: translateY(-10px); }
+        .pricing-card.featured:hover { transform: scale(1.05) translateY(-10px); }
+        .pricing-name { font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .pricing-price { font-size: 3rem; font-weight: 900; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 1rem 0; }
+        .pricing-price span { font-size: 1rem; color: var(--text-muted); }
+        .pricing-features { list-style: none; margin: 2rem 0; }
+        .pricing-features li { padding: 0.5rem 0; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+        .pricing-features li i { color: var(--success); }
+
+        /* ===== ADMIN LOGIN PAGE ===== */
+        .admin-login-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--darker);
+            z-index: 5000;
+            align-items: center;
+            justify-content: center;
+        }
+        .admin-login-page.active { display: flex; }
+        .login-box {
+            background: var(--card);
+            padding: 3rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .login-box .logo { font-size: 3rem; margin-bottom: 1rem; justify-content: center; }
+        .login-box h2 { margin-bottom: 0.5rem; }
+        .login-box p { color: var(--text-muted); margin-bottom: 2rem; }
+        .login-box .form-group { text-align: right; }
+        .login-box input { text-align: right; }
+        .login-error {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            display: none;
+        }
+        .login-error.show { display: block; }
+
+        /* ===== ADMIN DASHBOARD ===== */
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--darker);
+            z-index: 4000;
+            overflow-y: auto;
+        }
+        .admin-panel.active { display: block; }
+        .admin-header {
+            background: var(--card);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .admin-header h2 { display: flex; align-items: center; gap: 0.5rem; }
+        .close-admin { background: var(--danger); border: none; color: white; padding: 0.5rem 1rem; border-radius: 10px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+        .admin-content { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+        .admin-tabs { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .admin-tab { padding: 0.8rem 1.5rem; background: var(--card); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text); cursor: pointer; transition: all 0.3s ease; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+        .admin-tab:hover, .admin-tab.active { background: var(--gradient-1); border-color: transparent; }
+        .admin-section { display: none; animation: fadeIn 0.3s ease; }
+        .admin-section.active { display: block; }
+        .admin-form { background: var(--card); padding: 2rem; border-radius: 20px; border: 1px solid var(--glass-border); margin-bottom: 2rem; }
+        .admin-form h3 { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--glass-border); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .admin-list { display: grid; gap: 1rem; }
+        .admin-item { background: var(--dark); padding: 1.5rem; border-radius: 15px; border: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; transition: all 0.3s ease; }
+        .admin-item:hover { border-color: var(--primary); }
+        .admin-item-info { display: flex; align-items: center; gap: 1rem; }
+        .admin-item-img { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; }
+        .admin-item-details h4 { margin-bottom: 0.3rem; }
+        .admin-item-details span { color: var(--text-muted); font-size: 0.9rem; }
+        .admin-item-actions { display: flex; gap: 0.5rem; }
+        .btn-small { padding: 0.5rem 1rem; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: all 0.3s ease; }
+        .btn-edit { background: var(--warning); color: white; }
+        .btn-delete { background: var(--danger); color: white; }
+        .btn-small:hover { transform: scale(1.05); }
+        .drag-handle { cursor: move; color: var(--text-muted); padding: 0.5rem; }
+        .sortable-ghost { opacity: 0.4; background: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- ===== ADMIN LOGIN PAGE (/admin) ===== -->
+    <div class="admin-login-page" id="adminLoginPage">
+        <div class="login-box">
+            <div class="logo"><i class="fas fa-shield-alt"></i></div>
+            <h2>لوحة التحكم</h2>
+            <p>تسجيل الدخول للوصول إلى لوحة الإدارة</p>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="loginEmail" placeholder="admin@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                    <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                </button>
+                <div class="login-error" id="loginError">البريد الإلكتروني أو كلمة المرور غير صحيحة</div>
+            </form>
+            <button onclick="closeAdminLogin()" class="btn btn-outline" style="width: 100%; margin-top: 1rem;">
+                <i class="fas fa-arrow-right"></i> العودة للموقع
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== ADMIN DASHBOARD ===== -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h2><i class="fas fa-cog"></i> لوحة التحكم</h2>
+            <div style="display:flex;gap:0.5rem;">
+                <button class="close-admin" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> خروج</button>
+                <button class="close-admin" onclick="closeAdminPanel()" style="background:var(--card);border:1px solid var(--glass-border);"><i class="fas fa-times"></i> إغلاق</button>
+            </div>
+        </div>
+        <div class="admin-content">
+            <div class="admin-tabs">
+                <button class="admin-tab active" onclick="showAdminTab('projects')"><i class="fas fa-briefcase"></i> المشاريع</button>
+                <button class="admin-tab" onclick="showAdminTab('certificates')"><i class="fas fa-certificate"></i> الشهادات</button>
+                <button class="admin-tab" onclick="showAdminTab('testimonials')"><i class="fas fa-comments"></i> آراء العملاء</button>
+                <button class="admin-tab" onclick="showAdminTab('skills')"><i class="fas fa-tools"></i> المهارات</button>
+                <button class="admin-tab" onclick="showAdminTab('experience')"><i class="fas fa-briefcase"></i> الخبرات</button>
+                <button class="admin-tab" onclick="showAdminTab('blog')"><i class="fas fa-blog"></i> المدونة</button>
+                <button class="admin-tab" onclick="showAdminTab('pricing')"><i class="fas fa-tags"></i> الأسعار</button>
+            </div>
+            <div class="admin-section active" id="admin-projects">
+                <div class="admin-form">
+                    <h3><i class="fas fa-plus-circle"></i> إضافة مشروع جديد</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>اسم المشروع</label><input type="text" id="projectName" placeholder="اسم المشروع"></div>
+                        <div class="form-group"><label>رابط المشروع</label><input type="text" id="projectLink" placeholder="https://..."></div>
+                    </div>
+                    <div class="form-group"><label>وصف المشروع</label><input type="text" id="projectDesc" placeholder="وصف قصير للمشروع"></div>
+                    <div class="form-group"><label>صورة المشروع</label><input type="file" id="projectImage" accept="image/*"><input type="text" id="projectImageUrl" placeholder="أو أدخل رابط الصورة" style="margin-top: 0.5rem;"></div>
+                    <div class="form-group"><label>التقنيات المستخدمة (مفصولة بفاصلة)</label><input type="text" id="projectTags" placeholder="React, Node.js, MongoDB"></div>
+                    <button class="btn btn-primary" onclick="addProject()"><i class="fas fa-plus"></i> إضافة المشروع</button>
+                </div>
+                <div class="admin-list" id="adminProjectsList"></div>
+            </div>
+            <div class="admin-section" id="admin-certificates">
+                <div class="admin-form">
+                    <h3><i class="fas fa-plus-circle"></i> إضافة شهادة جديدة</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>اسم الشهادة</label><input type="text" id="certName" placeholder="اسم الشهادة"></div>
+                        <div class="form-group"><label>الجهة المصدرة</label><input type="text" id="certIssuer" placeholder="مثال: Google, Microsoft"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>تاريخ الإصدار</label><input type="date" id="certDate"></div>
+                        <div class="form-group"><label>رابط التحقق</label><input type="text" id="certUrl" placeholder="رابط التحقق من الشهادة"></div>
+                    </div>
+                    <div class="form-group"><label>وصف الشهادة</label><input type="text" id="certDesc" placeholder="وصف مختصر"></div>
+                    <div class="form-group"><label>صورة الشهادة</label><input type="file" id="certImage" accept="image/*"><input type="text" id="certImageUrl" placeholder="أو أدخل رابط الصورة" style="margin-top: 0.5rem;"></div>
+                    <button class="btn btn-primary" onclick="addCertificate()"><i class="fas fa-plus"></i> إضافة الشهادة</button>
+                </div>
+                <div class="admin-list" id="adminCertificatesList"></div>
+            </div>
+            <div class="admin-section" id="admin-testimonials">
+                <div class="admin-form">
+                    <h3><i class="fas fa-plus-circle"></i> إضافة رأي جديد</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>اسم العميل</label><input type="text" id="testName" placeholder="اسم العميل"></div>
+                        <div class="form-group"><label>المنصب / الشركة</label><input type="text" id="testRole" placeholder="مثال: مدير شركة ABC"></div>
+                    </div>
+                    <div class="form-group"><label>التقييم (1-5)</label><input type="number" id="testRating" min="1" max="5" value="5"></div>
+                    <div class="form-group"><label>نص الرأي</label><textarea id="testText" placeholder="اكتب رأي العميل هنا..."></textarea></div>
+                    <div class="form-group"><label>صورة العميل</label><input type="file" id="testImage" accept="image/*"><input type="text" id="testImageUrl" placeholder="أو أدخل رابط الصورة" style="margin-top: 0.5rem;"></div>
+                    <div class="form-group"><label>فيديو توصية (اختياري)</label><input type="file" id="testVideo" accept="video/*"><input type="text" id="testVideoUrl" placeholder="أو أدخل رابط الفيديو" style="margin-top: 0.5rem;"></div>
+                    <button class="btn btn-primary" onclick="addTestimonial()"><i class="fas fa-plus"></i> إضافة الرأي</button>
+                </div>
+                <div class="admin-list" id="adminTestimonialsList"></div>
+            </div>
+            <div class="admin-section" id="admin-skills">
+                <div class="admin-form">
+                    <h3><i class="fas fa-plus-circle"></i> إضافة مهارة جديدة</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>اسم المهارة</label><input type="text" id="skillName" placeholder="مثال: React, Python"></div>
+                        <div class="form-group"><label>نسبة الإتقان (%)</label><input type="number" id="skillPercent" min="0" max="100" value="80"></div>
+                    </div>
+                    <div class="form-group"><label>الأيقونة (Font Awesome)</label><input type="text" id="skillIcon" placeholder="مثال: fab fa-react"></div>
+                    <div class="form-group"><label>الفئة</label><input type="text" id="skillCategory" placeholder="مثال: Frontend, Backend"></div>
+                    <button class="btn btn-primary" onclick="addSkill()"><i class="fas fa-plus"></i> إضافة المهارة</button>
+                </div>
+                <div class="admin-list" id="adminSkillsList"></div>
+            </div>
+            <div class="admin-section" id="admin-experience">
+                <div class="admin-form">
+                    <h3><i class="fas fa-plus-circle"></i> إضافة خبرة جديدة</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>المسمى الوظيفي</label><input type="text" id="expTitle" placeholder="مثال: مطور واجهات أمامية"></div>
+                        <div class="form-group"><label>اسم الشركة</label><input type="text" id="expCompany" placeholder="اسم الشركة"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>تاريخ البدء</label><input type="date" id="expStart"></div>
+                        <div class="form-group"><label>تاريخ الانتهاء (اتركه فارغاً)</label><input type="date" id="expEnd"></div>
+                    </div>
+                    <div class="form-group"><label>وصف الوظيفة</label><textarea id="expDesc" placeholder="وصف المهام والإنجازات..."></textarea></div>
+                    <button class="btn btn-primary" onclick="addExperience()"><i class="fas fa-plus"></i> إضافة الخبرة</button>
+                </div>
+                <div class="admin-list" id="adminExperienceList"></div>
+            </div>
+            <div class="admin-section" id="admin-blog">
+                <div class="admin-form">
+                    <h3><i class="fas fa-plus-circle"></i> إضافة مقال جديد</h3>
+                    <div class="form-group"><label>عنوان المقال</label><input type="text" id="blogTitle" placeholder="عنوان المقال"></div>
+                    <div class="form-group"><label>صورة المقال</label><input type="file" id="blogImage" accept="image/*"><input type="text" id="blogImageUrl" placeholder="أو أدخل رابط الصورة" style="margin-top: 0.5rem;"></div>
+                    <div class="form-group"><label>مقتطف من المقال</label><textarea id="blogExcerpt" placeholder="اكتب مقتطفاً قصيراً..."></textarea></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>تاريخ النشر</label><input type="date" id="blogDate"></div>
+                        <div class="form-group"><label>وقت القراءة</label><input type="text" id="blogReadTime" placeholder="مثال: 5 دقائق"></div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addBlog()"><i class="fas fa-plus"></i> إضافة المقال</button>
+                </div>
+                <div class="admin-list" id="adminBlogList"></div>
+            </div>
+            <div class="admin-section" id="admin-pricing">
+                <div class="admin-form">
+                    <h3><i class="fas fa-plus-circle"></i> إضافة خطة سعر جديدة</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>اسم الخطة</label><input type="text" id="priceName" placeholder="مثال: أساسي، احترافي"></div>
+                        <div class="form-group"><label>السعر</label><input type="text" id="priceValue" placeholder="مثال: 500 ريال"></div>
+                    </div>
+                    <div class="form-group"><label>المميزات (كل سطر ميزة)</label><textarea id="priceFeatures" placeholder="- موقع متجاوب&#10;- دعم فني&#10;- تحديثات مجانية"></textarea></div>
+                    <div class="form-group"><label><input type="checkbox" id="priceFeatured"> اجعلها الخطة المميزة</label></div>
+                    <button class="btn btn-primary" onclick="addPricing()"><i class="fas fa-plus"></i> إضافة الخطة</button>
+                </div>
+                <div class="admin-list" id="adminPricingList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MAIN WEBSITE ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="logo"><i class="fas fa-robot"></i><span>عبدالرحمن أشرف</span></div>
+        <ul class="nav-links">
+            <li><a href="#home">الرئيسية</a></li>
+            <li><a href="#about">نبذة عني</a></li>
+            <li><a href="#skills">المهارات</a></li>
+            <li><a href="#experience">الخبرات</a></li>
+            <li><a href="#projects">المشاريع</a></li>
+            <li><a href="#certificates">الشهادات</a></li>
+            <li><a href="#testimonials">آراء العملاء</a></li>
+            <li><a href="#blog">المدونة</a></li>
+            <li><a href="#pricing">الأسعار</a></li>
+            <li><a href="#contact">تواصل معي</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-badge"><i class="fas fa-circle-check"></i>متاح للمشاريع والاستشارات</div>
+            <h1>أهلاً، أنا <span class="highlight">عبدالرحمن أشرف</span><br><span class="typing-text" id="typing"></span></h1>
+            <p>متخصص في صناعة الإعلانات بالذكاء الاصطناعي وأتمتة العمليات باستخدام أدوات AI متقدمة مثل Claude و ChatGPT. أساعد العلامات التجارية في خلق محتوى إبداعي يجمع بين الإنسانية والتقنية.</p>
+            <div class="hero-buttons">
+                <a href="#projects" class="btn btn-primary"><i class="fas fa-briefcase"></i>شاهد أعمالي</a>
+                <a href="#contact" class="btn btn-outline"><i class="fas fa-envelope"></i>تواصل معي</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="section-header scroll-reveal"><h2>نبذة عني</h2><p>تعرف على رحلتي في عالم الذكاء الاصطناعي والإعلان</p></div>
+        <div class="about-grid">
+            <div class="about-image scroll-reveal">
+                <div class="img-wrapper"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=500&fit=crop" alt="عبدالرحمن أشرف"></div>
+                <div class="experience-badge"><span class="number">+3</span><span class="label">سنوات خبرة</span></div>
+            </div>
+            <div class="about-content scroll-reveal">
+                <h3>أصنع المستقبل بالذكاء الاصطناعي</h3>
+                <p>أعمل في مجال صناعة الإعلانات بالذكاء الاصطناعي وأتمتة العمليات باستخدام أدوات AI المتقدمة. أجمع بين الإبداع الإنساني وقوة التقنية لبناء حملات إعلانية مبتكرة تترك أثراً حقيقياً.</p>
+                <p>أستخدم Claude و ChatGPT ومجموعة واسعة من أدوات الذكاء الاصطناعي لتحليل البيانات، وصناعة المحتوى، وأتمتة سير العمل بكفاءة عالية.</p>
+                <div class="stats-grid">
+                    <div class="stat-item"><div class="number">+50</div><div class="label">حملة إعلانية</div></div>
+                    <div class="stat-item"><div class="number">+30</div><div class="label">عميل سعيد</div></div>
+                    <div class="stat-item"><div class="number">+15</div><div class="label">أتمتة ناجحة</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills">
+        <div class="section-header scroll-reveal"><h2>المهارات والأدوات</h2><p>التقنيات والأدوات التي أستخدمها في عملي</p></div>
+        <div class="skills-container"><div class="skills-grid" id="skillsGrid"></div></div>
+    </section>
+
+    <section id="experience">
+        <div class="section-header scroll-reveal"><h2>الخبرات العملية</h2><p>رحلتي المهنية في عالم AI والإعلان</p></div>
+        <div class="timeline" id="timeline"></div>
+    </section>
+
+    <section id="projects">
+        <div class="section-header scroll-reveal"><h2>المشاريع</h2><p>بعض من أعمالي المميزة في مجال AI</p></div>
+        <div class="projects-grid" id="projectsGrid"></div>
+    </section>
+
+    <section id="certificates">
+        <div class="section-header scroll-reveal"><h2>الشهادات</h2><p>الشهادات والدورات التدريبية المعتمدة</p></div>
+        <div class="certificates-grid" id="certificatesGrid"></div>
+    </section>
+
+    <section id="testimonials">
+        <div class="section-header scroll-reveal"><h2>آراء العملاء</h2><p>ما يقوله العملاء عن التعاون معي</p></div>
+        <div class="testimonials-container"><div class="testimonials-grid" id="testimonialsGrid"></div></div>
+    </section>
+
+    <section id="blog">
+        <div class="section-header scroll-reveal"><h2>المدونة</h2><p>مقالات ونصائح في مجال AI والإعلان</p></div>
+        <div class="blog-grid" id="blogGrid"></div>
+    </section>
+
+    <section id="pricing">
+        <div class="section-header scroll-reveal"><h2>خطط الأسعار</h2><p>اختر الخطة المناسبة لاحتياجاتك</p></div>
+        <div class="pricing-grid" id="pricingGrid"></div>
+    </section>
+
+    <section id="contact">
+        <div class="section-header scroll-reveal"><h2>تواصل معي</h2><p>جاهز لتحويل فكرتك إلى واقع بالذكاء الاصطناعي</p></div>
+        <div class="contact-container scroll-reveal">
+            <div class="contact-info">
+                <h3>دعنا نبدأ مشروعاً رائعاً معاً</h3>
+                <p>سواء كنت ترغب في حملة إعلانية مدعومة بالذكاء الاصطناعي، أو أتمتة عملياتك، أو استشارة في أدوات AI، أنا هنا لمساعدتك.</p>
+                <div class="contact-details">
+                    <div class="contact-item"><div class="icon"><i class="fas fa-envelope"></i></div><div class="info"><h4>البريد الإلكتروني</h4><span>abdulrahman@example.com</span></div></div>
+                    <div class="contact-item"><div class="icon"><i class="fas fa-phone"></i></div><div class="info"><h4>رقم الهاتف</h4><span>+966 50 000 0000</span></div></div>
+                    <div class="contact-item"><div class="icon"><i class="fas fa-location-dot"></i></div><div class="info"><h4>الموقع</h4><span>السعودية</span></div></div>
+                </div>
+            </div>
+            <div class="contact-form">
+                <form onsubmit="handleContactSubmit(event)">
+                    <div class="form-row">
+                        <div class="form-group"><label>الاسم</label><input type="text" placeholder="اسمك الكريم" required></div>
+                        <div class="form-group"><label>البريد الإلكتروني</label><input type="email" placeholder="your@email.com" required></div>
+                    </div>
+                    <div class="form-group"><label>الموضوع</label><input type="text" placeholder="موضوع الرسالة" required></div>
+                    <div class="form-group"><label>الرسالة</label><textarea placeholder="اكتب رسالتك هنا..." required></textarea></div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-paper-plane"></i>إرسال الرسالة</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="social-links">
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p>جميع الحقوق محفوظة 2025 | عبدالرحمن أشرف</p>
+    </footer>
+
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()"><button class="lightbox-close"><i class="fas fa-times"></i></button><img src="" alt="صورة مكبرة" id="lightboxImg"></div>
+
+    <script>
+        // ===== ADMIN AUTH (Supabase) =====
+        const SUPABASE_URL = 'https://qevqsgzprnwnpymlngrd.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable__8jQM_jS5Di1YoOhHbO45w_yfRAqh0D';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let isAdminLoggedIn = false;
+
+        // Route: the page is served for both "/" and "/admin" (see vercel.json).
+        // We detect intent to view the admin area from the pathname, and keep the
+        // old #/admin hash working too for local file testing.
+        async function checkAdminRoute() {
+            const path = window.location.pathname.replace(/\/+$/, '');
+            const wantsAdmin = path === '/admin' || window.location.hash === '#/admin';
+            if (!wantsAdmin) return;
+
+            const { data } = await supabaseClient.auth.getSession();
+            if (data.session) {
+                isAdminLoggedIn = true;
+                document.getElementById('adminPanel').classList.add('active');
+                document.body.style.overflow = 'hidden';
+                renderAdminLists();
+            } else {
+                showAdminLogin();
+            }
+        }
+
+        function showAdminLogin() {
+            document.getElementById('adminLoginPage').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('adminLoginPage').classList.remove('active');
+            document.body.style.overflow = '';
+            if (window.location.pathname.replace(/\/+$/, '') !== '/admin') {
+                window.location.hash = '';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+
+            submitBtn.disabled = true;
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            submitBtn.disabled = false;
+
+            if (!error) {
+                isAdminLoggedIn = true;
+                document.getElementById('adminLoginPage').classList.remove('active');
+                document.getElementById('adminPanel').classList.add('active');
+                document.body.style.overflow = 'hidden';
+                renderAdminLists();
+                errorEl.classList.remove('show');
+            } else {
+                errorEl.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+                errorEl.classList.add('show');
+            }
+        }
+
+        async function logoutAdmin() {
+            await supabaseClient.auth.signOut();
+            isAdminLoggedIn = false;
+            closeAdminPanel();
+            window.location.hash = '';
+            if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
+                window.history.replaceState({}, '', '/');
+            }
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminPanel').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ===== DATA STORAGE =====
+        const storage = {
+            get: (key) => { const data = localStorage.getItem(key); return data ? JSON.parse(data) : []; },
+            set: (key, value) => localStorage.setItem(key, JSON.stringify(value))
+        };
+
+        // ===== INITIAL DATA =====
+        const initialData = {
+            skills: [
+                { id: 1, name: 'Claude AI', percent: 95, icon: 'fas fa-robot', category: 'AI Tools' },
+                { id: 2, name: 'ChatGPT', percent: 92, icon: 'fas fa-brain', category: 'AI Tools' },
+                { id: 3, name: 'AI Advertising', percent: 90, icon: 'fas fa-bullhorn', category: 'Advertising' },
+                { id: 4, name: 'AI Automation', percent: 88, icon: 'fas fa-cogs', category: 'Automation' },
+                { id: 5, name: 'Prompt Engineering', percent: 85, icon: 'fas fa-terminal', category: 'AI Skills' },
+                { id: 6, name: 'Content Creation', percent: 87, icon: 'fas fa-pen-fancy', category: 'Creative' }
+            ],
+            projects: [
+                { id: 1, name: 'حملة إعلانية بـ AI', desc: 'حملة إعلانية متكاملة باستخدام Claude و ChatGPT لتحليل الجمهور وصناعة المحتوى', image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop', link: '#', tags: ['Claude', 'ChatGPT', 'AI Ads'] },
+                { id: 2, name: 'أتمتة سير العمل', desc: 'نظام أتمتة كامل لإدارة الحملات الإعلانية باستخدام أدوات AI', image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=400&fit=crop', link: '#', tags: ['Automation', 'Zapier', 'Make'] },
+                { id: 3, name: 'محتوى إبداعي بالذكاء الاصطناعي', desc: 'إنتاج محتوى مرئي ونصي باستخدام أدوات توليد الصور والنصوص بالAI', image: 'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600&h=400&fit=crop', link: '#', tags: ['Midjourney', 'DALL-E', 'Copywriting'] }
+            ],
+            certificates: [
+                { id: 1, name: 'AI Advertising Specialist', issuer: 'Google', date: '2024-06-15', desc: 'شهادة احترافية في الإعلانات المدعومة بالذكاء الاصطناعي', image: 'https://images.unsplash.com/photo-1589330694653-1a6fcda6a1c3?w=400&h=300&fit=crop' },
+                { id: 2, name: 'Prompt Engineering Master', issuer: 'Anthropic', date: '2024-03-20', desc: 'شهادة متقدمة في هندسة التوجيهات لنماذج اللغة الكبيرة', image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=300&fit=crop' }
+            ],
+            testimonials: [
+                { id: 1, name: 'أحمد محمد', role: 'مدير شركة التقنية', rating: 5, text: 'عبدالرحمن قدم لنا حملة إعلانية مذهلة باستخدام AI. النتائج فاقت توقعاتنا بكثير!', image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop' },
+                { id: 2, name: 'سارة علي', role: 'صاحبة متجر إلكتروني', rating: 5, text: 'الأتمتة اللي عملها عبدالرحمن وفرت لنا 70% من الوقت. محترف بمعنى الكلمة.', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop' }
+            ],
+            experience: [
+                { id: 1, title: 'مختص إعلانات AI', company: 'وكالة الإبداع الرقمي', start: '2023-01-01', end: '', desc: 'تصميم وتنفيذ حملات إعلانية مدعومة بالذكاء الاصطناعي باستخدام Claude و ChatGPT. أتمتة سير العمل وتحليل البيانات بكفاءة عالية.' },
+                { id: 2, title: 'مستشار AI Automation', company: 'استوديو التقنية', start: '2022-06-01', end: '2022-12-31', desc: 'تقديم استشارات في أتمتة العمليات باستخدام أدوات AI. تدريب الفرق على استخدام Claude و ChatGPT بفعالية.' }
+            ],
+            blog: [
+                { id: 1, title: 'كيف تبني حملة إعلانية ناجحة بـ Claude', excerpt: 'دليل عملي لاستخدام Claude في صناعة حملات إعلانية تفاعلية وذكية.', image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&h=400&fit=crop', date: '2025-01-15', readTime: '5 دقائق' },
+                { id: 2, title: 'أفضل أدوات AI لصناعة الإعلانات في 2025', excerpt: 'استعراض لأهم الأدوات التي يجب على كل مسوق معرفتها هذا العام.', image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&h=400&fit=crop', date: '2025-01-10', readTime: '7 دقائق' }
+            ],
+            pricing: [
+                { id: 1, name: 'استشارة', price: '500 ريال', features: ['استشارة لمدة ساعة', 'تحليل احتياجاتك', 'خطة عمل مقترحة'], featured: false },
+                { id: 2, name: 'حملة إعلانية', price: '2000 ريال', features: ['حملة كاملة بـ AI', 'صناعة المحتوى', 'إدارة الحملة', 'تقرير أداء', 'دعم لمدة شهر'], featured: true },
+                { id: 3, name: 'أتمتة كاملة', price: '5000 ريال', features: ['تحليل العمليات', 'أتمتة كاملة', 'تدريب الفريق', 'دعم 3 أشهر', 'تحديثات مستمرة'], featured: false }
+            ]
+        };
+
+        Object.keys(initialData).forEach(key => { if (!localStorage.getItem(key)) storage.set(key, initialData[key]); });
+
+        // ===== TYPING EFFECT =====
+        const typingTexts = ['مختص إعلانات AI', 'خبير AI Automation', 'مستخدم Claude و ChatGPT', 'مستشار تقني'];
+        let typingIndex = 0, charIndex = 0, isDeleting = false;
+        function typeEffect() {
+            const typingElement = document.getElementById('typing');
+            const currentText = typingTexts[typingIndex];
+            if (isDeleting) { typingElement.textContent = currentText.substring(0, charIndex - 1); charIndex--; }
+            else { typingElement.textContent = currentText.substring(0, charIndex + 1); charIndex++; }
+            let typeSpeed = isDeleting ? 50 : 100;
+            if (!isDeleting && charIndex === currentText.length) { typeSpeed = 2000; isDeleting = true; }
+            else if (isDeleting && charIndex === 0) { isDeleting = false; typingIndex = (typingIndex + 1) % typingTexts.length; typeSpeed = 500; }
+            setTimeout(typeEffect, typeSpeed);
+        }
+
+        // ===== PARTICLES =====
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ===== SCROLL REVEAL =====
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+            document.querySelectorAll('.timeline-item').forEach(el => observer.observe(el));
+        }
+
+        // ===== NAVBAR SCROLL =====
+        function initNavbar() {
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) navbar.classList.add('scrolled');
+                else navbar.classList.remove('scrolled');
+            });
+        }
+
+        // ===== RENDER FUNCTIONS =====
+        function renderSkills() {
+            const skills = storage.get('skills');
+            const container = document.getElementById('skillsGrid');
+            container.innerHTML = skills.map(skill => `
+                <div class="skill-card scroll-reveal">
+                    <div class="skill-icon"><i class="${skill.icon}"></i></div>
+                    <h3>${skill.name}</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">${skill.category}</p>
+                    <div class="skill-bar"><div class="skill-progress" style="width: ${skill.percent}%" data-percent="${skill.percent}%"></div></div>
+                </div>
+            `).join('');
+            initScrollReveal();
+        }
+
+        function renderProjects() {
+            const projects = storage.get('projects');
+            const container = document.getElementById('projectsGrid');
+            container.innerHTML = projects.map(project => `
+                <div class="project-card scroll-reveal">
+                    <div class="project-image">
+                        <img src="${project.image}" alt="${project.name}" onerror="this.src='https://via.placeholder.com/600x400/1e293b/6366f1?text=${encodeURIComponent(project.name)}'">
+                        <div class="project-overlay">
+                            <div class="project-links">
+                                <a href="${project.link}" target="_blank"><i class="fas fa-external-link-alt"></i></a>
+                                <a href="#" onclick="openLightbox('${project.image}')"><i class="fas fa-eye"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="project-info">
+                        <h3>${project.name}</h3>
+                        <p>${project.desc}</p>
+                        <div class="project-tags">${project.tags.map(tag => `<span class="project-tag">${tag}</span>`).join('')}</div>
+                    </div>
+                </div>
+            `).join('');
+            initScrollReveal();
+        }
+
+        function renderCertificates() {
+            const certificates = storage.get('certificates');
+            const container = document.getElementById('certificatesGrid');
+            container.innerHTML = certificates.map(cert => `
+                <div class="certificate-card scroll-reveal">
+                    <div class="cert-icon"><i class="fas fa-certificate"></i></div>
+                    <h3>${cert.name}</h3>
+                    <div class="issuer">${cert.issuer}</div>
+                    <div class="date"><i class="fas fa-calendar"></i> ${cert.date}</div>
+                    <p class="desc">${cert.desc}</p>
+                    ${cert.image ? `<img src="${cert.image}" class="cert-image" alt="${cert.name}" onclick="openLightbox('${cert.image}')" onerror="this.style.display='none'">` : ''}
+                </div>
+            `).join('');
+            initScrollReveal();
+        }
+
+        function renderTestimonials() {
+            const testimonials = storage.get('testimonials');
+            const container = document.getElementById('testimonialsGrid');
+            container.innerHTML = testimonials.map(test => `
+                <div class="testimonial-card scroll-reveal">
+                    <div class="testimonial-header">
+                        <img src="${test.image}" alt="${test.name}" class="testimonial-avatar" onerror="this.src='https://via.placeholder.com/60/6366f1/ffffff?text=${test.name.charAt(0)}'">
+                        <div class="testimonial-info"><h4>${test.name}</h4><div class="role">${test.role}</div></div>
+                    </div>
+                    <div class="testimonial-rating">${Array(test.rating).fill('<i class="fas fa-star"></i>').join('')}</div>
+                    <p class="testimonial-text">${test.text}</p>
+                    ${test.video ? `<div class="testimonial-media"><video controls src="${test.video}"></video></div>` : ''}
+                </div>
+            `).join('');
+            initScrollReveal();
+        }
+
+        function renderExperience() {
+            const experiences = storage.get('experience');
+            const container = document.getElementById('timeline');
+            container.innerHTML = experiences.map(exp => `
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-date"><i class="fas fa-calendar"></i> ${exp.start} - ${exp.end || 'الآن'}</div>
+                        <h3>${exp.title}</h3>
+                        <div class="company">${exp.company}</div>
+                        <p>${exp.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+            initScrollReveal();
+        }
+
+        function renderBlog() {
+            const blogs = storage.get('blog');
+            const container = document.getElementById('blogGrid');
+            container.innerHTML = blogs.map(post => `
+                <div class="blog-card scroll-reveal">
+                    <div class="blog-image"><img src="${post.image}" alt="${post.title}" onerror="this.src='https://via.placeholder.com/600x400/1e293b/6366f1?text=${encodeURIComponent(post.title)}'"></div>
+                    <div class="blog-content">
+                        <div class="blog-meta"><span><i class="fas fa-calendar"></i> ${post.date}</span><span><i class="fas fa-clock"></i> ${post.readTime}</span></div>
+                        <h3>${post.title}</h3>
+                        <p>${post.excerpt}</p>
+                        <a href="#" class="read-more">قراءة المزيد <i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            `).join('');
+            initScrollReveal();
+        }
+
+        function renderPricing() {
+            const pricing = storage.get('pricing');
+            const container = document.getElementById('pricingGrid');
+            container.innerHTML = pricing.map(plan => `
+                <div class="pricing-card ${plan.featured ? 'featured' : ''} scroll-reveal">
+                    <h3 class="pricing-name">${plan.name}</h3>
+                    <div class="pricing-price">${plan.price}<span>/مشروع</span></div>
+                    <ul class="pricing-features">${plan.features.map(f => `<li><i class="fas fa-check"></i> ${f}</li>`).join('')}</ul>
+                    <button class="btn btn-primary" style="width: 100%;">اطلب الآن</button>
+                </div>
+            `).join('');
+            initScrollReveal();
+        }
+
+        // ===== ADMIN PANEL =====
+        function showAdminTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('admin-' + tab).classList.add('active');
+            renderAdminList(tab);
+        }
+
+        function renderAdminLists() {
+            ['projects', 'certificates', 'testimonials', 'skills', 'experience', 'blog', 'pricing'].forEach(renderAdminList);
+        }
+
+        function renderAdminList(type) {
+            const data = storage.get(type);
+            const container = document.getElementById('admin' + type.charAt(0).toUpperCase() + type.slice(1) + 'List');
+            if (!container) return;
+            container.innerHTML = data.map((item, index) => `
+                <div class="admin-item" draggable="true" data-index="${index}" data-type="${type}">
+                    <div class="admin-item-info">
+                        <i class="fas fa-grip-lines drag-handle"></i>
+                        ${item.image ? `<img src="${item.image}" class="admin-item-img" alt="" onerror="this.style.display='none'">` : ''}
+                        <div class="admin-item-details">
+                            <h4>${item.name || item.title || item.skillName || 'غير مسمى'}</h4>
+                            <span>${item.desc || item.company || item.issuer || item.category || ''}</span>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="btn-small btn-delete" onclick="deleteItem('${type}', ${item.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            container.querySelectorAll('.admin-item').forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragover', handleDragOver);
+                item.addEventListener('drop', handleDrop);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+        }
+
+        let draggedItem = null, draggedType = null;
+        function handleDragStart(e) { draggedItem = parseInt(this.dataset.index); draggedType = this.dataset.type; this.classList.add('sortable-ghost'); }
+        function handleDragOver(e) { e.preventDefault(); }
+        function handleDrop(e) {
+            e.preventDefault();
+            const dropIndex = parseInt(this.dataset.index);
+            if (draggedType !== this.dataset.type) return;
+            const data = storage.get(draggedType);
+            const item = data.splice(draggedItem, 1)[0];
+            data.splice(dropIndex, 0, item);
+            storage.set(draggedType, data);
+            renderAdminList(draggedType);
+            renderAll();
+        }
+        function handleDragEnd(e) { this.classList.remove('sortable-ghost'); }
+
+        async function getImageUrl(fileInput, urlInput) {
+            const file = fileInput.files[0];
+            if (file) return new Promise(resolve => { const reader = new FileReader(); reader.onload = e => resolve(e.target.result); reader.readAsDataURL(file); });
+            return urlInput.value || '';
+        }
+
+        async function addProject() {
+            const name = document.getElementById('projectName').value;
+            const link = document.getElementById('projectLink').value;
+            const desc = document.getElementById('projectDesc').value;
+            const image = await getImageUrl(document.getElementById('projectImage'), document.getElementById('projectImageUrl'));
+            const tags = document.getElementById('projectTags').value.split(',').map(t => t.trim()).filter(t => t);
+            if (!name) return alert('يرجى إدخال اسم المشروع');
+            const projects = storage.get('projects');
+            projects.push({ id: Date.now(), name, desc, image, link, tags });
+            storage.set('projects', projects);
+            renderProjects(); renderAdminList('projects'); clearForm('project');
+        }
+
+        async function addCertificate() {
+            const name = document.getElementById('certName').value;
+            const issuer = document.getElementById('certIssuer').value;
+            const date = document.getElementById('certDate').value;
+            const desc = document.getElementById('certDesc').value;
+            const image = await getImageUrl(document.getElementById('certImage'), document.getElementById('certImageUrl'));
+            if (!name) return alert('يرجى إدخال اسم الشهادة');
+            const certificates = storage.get('certificates');
+            certificates.push({ id: Date.now(), name, issuer, date, desc, image });
+            storage.set('certificates', certificates);
+            renderCertificates(); renderAdminList('certificates'); clearForm('cert');
+        }
+
+        async function addTestimonial() {
+            const name = document.getElementById('testName').value;
+            const role = document.getElementById('testRole').value;
+            const rating = parseInt(document.getElementById('testRating').value);
+            const text = document.getElementById('testText').value;
+            const image = await getImageUrl(document.getElementById('testImage'), document.getElementById('testImageUrl'));
+            const video = await getImageUrl(document.getElementById('testVideo'), document.getElementById('testVideoUrl'));
+            if (!name || !text) return alert('يرجى إدخال اسم العميل والرأي');
+            const testimonials = storage.get('testimonials');
+            testimonials.push({ id: Date.now(), name, role, rating, text, image, video });
+            storage.set('testimonials', testimonials);
+            renderTestimonials(); renderAdminList('testimonials'); clearForm('test');
+        }
+
+        function addSkill() {
+            const name = document.getElementById('skillName').value;
+            const percent = parseInt(document.getElementById('skillPercent').value);
+            const icon = document.getElementById('skillIcon').value || 'fas fa-code';
+            const category = document.getElementById('skillCategory').value || 'عام';
+            if (!name) return alert('يرجى إدخال اسم المهارة');
+            const skills = storage.get('skills');
+            skills.push({ id: Date.now(), name, percent, icon, category });
+            storage.set('skills', skills);
+            renderSkills(); renderAdminList('skills'); clearForm('skill');
+        }
+
+        function addExperience() {
+            const title = document.getElementById('expTitle').value;
+            const company = document.getElementById('expCompany').value;
+            const start = document.getElementById('expStart').value;
+            const end = document.getElementById('expEnd').value;
+            const desc = document.getElementById('expDesc').value;
+            if (!title || !company) return alert('يرجى إدخال المسمى الوظيفي واسم الشركة');
+            const experience = storage.get('experience');
+            experience.push({ id: Date.now(), title, company, start, end, desc });
+            storage.set('experience', experience);
+            renderExperience(); renderAdminList('experience'); clearForm('exp');
+        }
+
+        async function addBlog() {
+            const title = document.getElementById('blogTitle').value;
+            const excerpt = document.getElementById('blogExcerpt').value;
+            const image = await getImageUrl(document.getElementById('blogImage'), document.getElementById('blogImageUrl'));
+            const date = document.getElementById('blogDate').value;
+            const readTime = document.getElementById('blogReadTime').value;
+            if (!title) return alert('يرجى إدخال عنوان المقال');
+            const blog = storage.get('blog');
+            blog.push({ id: Date.now(), title, excerpt, image, date, readTime });
+            storage.set('blog', blog);
+            renderBlog(); renderAdminList('blog'); clearForm('blog');
+        }
+
+        function addPricing() {
+            const name = document.getElementById('priceName').value;
+            const price = document.getElementById('priceValue').value;
+            const features = document.getElementById('priceFeatures').value.split('\n').map(f => f.trim()).filter(f => f);
+            const featured = document.getElementById('priceFeatured').checked;
+            if (!name || !price) return alert('يرجى إدخال اسم الخطة والسعر');
+            const pricing = storage.get('pricing');
+            pricing.push({ id: Date.now(), name, price, features, featured });
+            storage.set('pricing', pricing);
+            renderPricing(); renderAdminList('pricing'); clearForm('price');
+        }
+
+        function deleteItem(type, id) {
+            if (!confirm('هل أنت متأكد من الحذف؟')) return;
+            const data = storage.get(type).filter(item => item.id !== id);
+            storage.set(type, data);
+            renderAdminList(type);
+            renderAll();
+        }
+
+        function clearForm(prefix) {
+            document.querySelectorAll(`[id^="${prefix}"]`).forEach(el => {
+                if (el.type === 'checkbox') el.checked = false;
+                else if (el.type === 'file') el.value = '';
+                else el.value = '';
+            });
+        }
+
+        function renderAll() {
+            renderSkills(); renderProjects(); renderCertificates(); renderTestimonials(); renderExperience(); renderBlog(); renderPricing();
+        }
+
+        // ===== LIGHTBOX =====
+        function openLightbox(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightbox').classList.add('active'); }
+        function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+
+        // ===== CONTACT FORM =====
+        function handleContactSubmit(e) { e.preventDefault(); alert('شكراً لتواصلك! سأرد عليك في أقرب وقت.'); e.target.reset(); }
+
+        // ===== SMOOTH SCROLL =====
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // ===== HASH CHANGE LISTENER =====
+        window.addEventListener('hashchange', checkAdminRoute);
+
+        // ===== INITIALIZE =====
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            typeEffect();
+            initNavbar();
+            renderAll();
+            checkAdminRoute();
+        });
+    </script>
+</body>
+</html>
